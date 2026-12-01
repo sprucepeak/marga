@@ -1,5 +1,6 @@
 use crate::config::{AppConfig, ProxyConfig};
 use crate::engine::AppEngine;
+use crate::file_lock::{FileLockInfo, FileLockManager};
 use crate::privilege::{is_admin, restart_as_admin};
 use crate::process::{ProcessInfo, ProcessManager, RunningProcessPortInfo};
 use crate::proxy::ProxyClient;
@@ -123,4 +124,23 @@ pub fn kill_process(pid: u32) -> Result<(), String> {
 #[tauri::command]
 pub async fn test_proxy_connection(proxy: ProxyConfig) -> Result<String, String> {
     ProxyClient::test_proxy(&proxy).await
+}
+
+/// Query which processes currently hold `file_path` open, via the Windows Restart Manager.
+#[tauri::command]
+pub fn find_file_lockers(file_path: String) -> Result<Vec<FileLockInfo>, String> {
+    FileLockManager::find_locking_processes(&file_path)
+}
+
+/// Delete a file outright. Fails with a friendly message if something still has it open.
+#[tauri::command]
+pub fn delete_file(file_path: String) -> Result<(), String> {
+    FileLockManager::delete_file(&file_path)
+}
+
+/// Close every process holding `file_path` open, then delete it.
+/// Returns the processes that were closed so the UI can report what happened.
+#[tauri::command]
+pub fn force_delete_file(file_path: String) -> Result<Vec<FileLockInfo>, String> {
+    FileLockManager::force_delete_file(&file_path)
 }

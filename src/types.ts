@@ -73,3 +73,9 @@ export interface ConnectionLog {
   status: 'success' | 'failed' | 'connecting';
   error_msg?: string | null;
 }
+
+export interface FileLockInfo {
+  pid: number;
+  name: string;
+  path: string;
+}
