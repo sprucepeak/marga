@@ -3,6 +3,7 @@
 mod commands;
 mod config;
 mod engine;
+mod file_lock;
 mod firewall;
 mod interceptor;
 mod privilege;
@@ -170,6 +171,9 @@ fn main() {
             list_process_ports,
             kill_process,
             test_proxy_connection,
+            find_file_lockers,
+            delete_file,
+            force_delete_file,
         ])
         .on_window_event(move |window, event| match event {
             tauri::WindowEvent::CloseRequested { api, .. } => {

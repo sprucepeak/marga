@@ -10,9 +10,10 @@ import ProxySettings from './components/ProxySettings.vue';
 import LogViewer from './components/LogViewer.vue';
 import DomainList from './components/DomainList.vue';
 import PortManager from './components/PortManager.vue';
-import { ListFilter, Globe, Network, Server, Activity, Settings2, CheckCircle2, Download, Upload } from 'lucide-vue-next';
+import FileDeleter from './components/FileDeleter.vue';
+import { ListFilter, Globe, Network, Server, Activity, Settings2, CheckCircle2, Download, Upload, FileX2 } from 'lucide-vue-next';
 
-const currentTab = ref<'rules' | 'domains' | 'ports' | 'proxy' | 'logs' | 'settings'>('rules');
+const currentTab = ref<'rules' | 'domains' | 'ports' | 'files' | 'proxy' | 'logs' | 'settings'>('rules');
 
 const isRunning = ref(false);
 const isAdmin = ref(false);
@@ -285,10 +286,21 @@ onMounted(async () => {
         </button>
 
         <button
+          @click="currentTab = 'files'"
+          class="flex items-center space-x-2.5 px-3 py-2.5 rounded-xl text-xs font-medium transition-all cursor-pointer"
+          :class="currentTab === 'files'
+            ? 'bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 font-semibold shadow-sm shadow-cyan-500/10'
+            : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'"
+        >
+          <FileX2 class="w-4 h-4" />
+          <span>文件删除</span>
+        </button>
+
+        <button
           @click="currentTab = 'proxy'"
           class="flex items-center space-x-2.5 px-3 py-2.5 rounded-xl text-xs font-medium transition-all cursor-pointer"
-          :class="currentTab === 'proxy' 
-            ? 'bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 font-semibold shadow-sm shadow-cyan-500/10' 
+          :class="currentTab === 'proxy'
+            ? 'bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 font-semibold shadow-sm shadow-cyan-500/10'
             : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'"
         >
           <Server class="w-4 h-4" />
@@ -338,7 +350,11 @@ onMounted(async () => {
           v-else-if="currentTab === 'ports'"
         />
 
-        <ProxySettings 
+        <FileDeleter
+          v-else-if="currentTab === 'files'"
+        />
+
+        <ProxySettings
           v-else-if="currentTab === 'proxy'"
           v-model="config.proxy"
           @save="saveAllConfig"
